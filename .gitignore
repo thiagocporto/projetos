@@ -1,0 +1,27 @@
+# Ambientes Virtuais
+.venv/
+venv/
+ENV/
+env/
+
+# Cache e compilações do Python
+__pycache__/
+*.py[cod]
+*.class
+
+# Configurações locais de IDEs
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+
+# Arquivos de ambiente e variáveis secretas
+.env
+.env.local
+
+# Logs e arquivos de sistema do Windows
+*.log
+Thumbs.db
+Desktop.ini
