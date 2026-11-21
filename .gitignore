@@ -1,15 +1,23 @@
 # Ambientes Virtuais
 .venv/
+**/.venv/
 venv/
 ENV/
 env/
 
-# Cache e compilações do Python
+# Storage e MÃ­dia
+**/storage/
+**/*.mp4
+**/*.png
+**/*.jpg
+**/*.webp
+
+# Cache e compilaÃ§Ãµes do Python
 __pycache__/
 *.py[cod]
 *.class
 
-# Configurações locais de IDEs
+# ConfiguraÃ§Ãµes locais de IDEs
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
@@ -17,11 +25,21 @@ __pycache__/
 !.vscode/extensions.json
 .idea/
 
-# Arquivos de ambiente e variáveis secretas
+# Arquivos de ambiente e variÃ¡veis secretas
 .env
 .env.local
+certs/
+bin/
 
 # Logs e arquivos de sistema do Windows
 *.log
 Thumbs.db
 Desktop.ini
+
+# Bases de dados pesadas e prospecÃ§Ã£o comercial (Porto II)
+portoii/prospeccao/
+*.csv
+*.sqlite
+
+# Scripts e arquivos legados arquivados
+scripts_legados/
