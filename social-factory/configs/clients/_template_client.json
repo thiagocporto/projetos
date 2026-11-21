@@ -1,0 +1,73 @@
+{
+  "client_id": "template_client",
+  "identity": {
+    "brand_name": "Nome da Marca",
+    "subtitle": "Subtítulo ou Posicionamento",
+    "active": true,
+    "domain": "exemplo.com.br"
+  },
+  "commercial_strategy": {
+    "core_promise": "Proposta de valor central e transformação entregue ao cliente.",
+    "target_audience": [
+      "Segmento 1",
+      "Segmento 2"
+    ],
+    "primary_cta_channel": "https://wa.me/5500000000000",
+    "phone_display": "(00) 00000-0000",
+    "keyword_triggers": [
+      "PALAVRA1",
+      "PALAVRA2"
+    ],
+    "compliance_rules": [
+      "Regra regulatória ou ética 1.",
+      "Regra regulatória ou ética 2."
+    ]
+  },
+  "brand_voice": {
+    "style": "Consultivo, direto, executivo e orientado a conversão.",
+    "headline_max_words": 9,
+    "bullet_max_words": 7,
+    "footer_signature": "exemplo.com.br • Assinatura Institucional"
+  },
+  "visual_and_media": {
+    "mode": "dark",
+    "palette": {
+      "background": "#0B0F19",
+      "primary": "#00E5FF",
+      "secondary": "#10B981",
+      "text_primary": "#FFFFFF",
+      "text_muted": "#94A3B8"
+    },
+    "assets": {
+      "project_root": "D:/PROJETOS/social-factory",
+      "logo_path": "storage/raw_assets/template/logo.png",
+      "watermark_path": "storage/raw_assets/template/watermark.png",
+      "photos_dir": "storage/raw_assets/template/photos",
+      "output_dir": "storage/output_ready/template"
+    },
+    "comfyui_worker": {
+      "enabled": false,
+      "endpoint": "env:COMFYUI_WORKER_URL",
+      "image_model": "flux1-schnell-fp8.safetensors",
+      "video_model": "wan2.1_t2v_1.3B_fp16.safetensors"
+    }
+  },
+  "distribution": {
+    "provider": "meta_graph_v21",
+    "fallback_provider": "postiz_api",
+    "credentials": {
+      "meta_page_id": "env:META_PAGE_ID",
+      "meta_ig_user_id": "env:META_IG_USER_ID",
+      "meta_access_token": "env:META_ACCESS_TOKEN",
+      "postiz_api_key": "env:POSTIZ_API_KEY",
+      "groq_api_key": "env:GROQ_API_KEY"
+    },
+    "sqlite_db": "storage/output_ready/template/social_queue.db",
+    "schedules": {
+      "story_morning": "09:00",
+      "feed_main": "11:30",
+      "story_afternoon": "15:30",
+      "reel_prime": "18:00"
+    }
+  }
+}

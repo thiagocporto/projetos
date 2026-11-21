@@ -1,0 +1,83 @@
+{
+  "name": "Multi-Tenant Open-Source Social Pipeline (Token-Zero + ComfyUI + Postiz/Meta Graph)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1"
+            }
+          ]
+        }
+      },
+      "name": "Cron Semanal (Segunda 08:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "command": "python3 /workspace/social-factory/scripts/multi_client_hub.py render-week --client {{$json.client_id || 'dn_planos'}} --semana {{$json.semana || 1}} --inicio {{$json.inicio || '2026-11-23'}} --com-reels"
+      },
+      "name": "Renderizar Lote Determinístico (Pillow + SVG + FFmpeg)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$json.comfyui_endpoint || 'http://comfyui-worker:8188'}}/prompt",
+        "method": "POST",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{$json.comfy_workflow_payload}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "ComfyUI API Worker (Flux.1 / Wan 2.1 - Opcional)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [760, 180]
+    },
+    {
+      "parameters": {
+        "command": "python3 /workspace/Marketing_DNPlanos/dn_social.py run-once && python3 /workspace/Marketing_PortoII/porto_social.py run-once"
+      },
+      "name": "Publicar Fila Vencida & Responder Comentários (Meta Graph v21 / Postiz)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [760, 420]
+    }
+  ],
+  "connections": {
+    "Cron Semanal (Segunda 08:00)": {
+      "main": [
+        [
+          {
+            "node": "Renderizar Lote Determinístico (Pillow + SVG + FFmpeg)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Renderizar Lote Determinístico (Pillow + SVG + FFmpeg)": {
+      "main": [
+        [
+          {
+            "node": "Publicar Fila Vencida & Responder Comentários (Meta Graph v21 / Postiz)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

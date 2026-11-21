@@ -1,0 +1,125 @@
+{
+  "client_id": "dn_planos",
+  "aliases": [
+    "dnplanos",
+    "dnplanos_oficial"
+  ],
+  "brand_name": "DN Planos",
+  "subtitle": "Consultoria Saúde & Odonto",
+  "active": true,
+  "mode": "pastel",
+  "identity": {
+    "brand_name": "DN Planos",
+    "subtitle": "Consultoria Saúde & Odonto",
+    "active": true,
+    "domain": "dnplanos.com.br"
+  },
+  "commercial_strategy": {
+    "core_promise": "Redução inteligente de custos em planos de saúde empresariais (MEI/CNPJ) e familiares em Curitiba e RMC.",
+    "target_audience": [
+      "Empresas e MEI (CNPJ)",
+      "Famílias em Curitiba e RMC",
+      "Profissionais Liberais"
+    ],
+    "primary_cta_channel": "https://wa.me/5541988662889",
+    "phone_display": "(41) 98866-2889",
+    "keyword_triggers": [
+      "HAPVIDA",
+      "UNIMED",
+      "LEVE",
+      "COTAÇÃO",
+      "MEI"
+    ],
+    "compliance_rules": [
+      "Nunca expor tabelas internas de preços ou centavos por faixa etária.",
+      "Focar em estudo consultivo de carências, rede hospitalar e economia via CNPJ/MEI."
+    ]
+  },
+  "offer": {
+    "core_promise": "Redução inteligente de custos em planos de saúde empresariais (MEI/CNPJ) e familiares em Curitiba e RMC.",
+    "primary_cta_channel": "https://wa.me/5541988662889",
+    "phone_display": "(41) 98866-2889",
+    "footer_signature": "Atendimento Humanizado em Curitiba e Região • WhatsApp (41) 98866-2889",
+    "compliance_rules": [
+      "Nunca expor tabelas internas de preços ou centavos por faixa etária.",
+      "Focar em estudo consultivo de carências, rede hospitalar e economia via CNPJ/MEI."
+    ]
+  },
+  "brand_voice": {
+    "style": "Consultivo, acolhedor, ético e focado em proteção familiar e economia empresarial.",
+    "headline_max_words": 9,
+    "bullet_max_words": 7,
+    "footer_signature": "Atendimento Humanizado em Curitiba e Região • WhatsApp (41) 98866-2889"
+  },
+  "tone_of_voice": {
+    "style": "Consultivo, acolhedor, ético e focado em proteção familiar e economia empresarial.",
+    "headline_max_words": 9,
+    "bullet_max_words": 7
+  },
+  "visual_and_media": {
+    "mode": "pastel",
+    "palette": {
+      "background": "#FFFCF8",
+      "primary_hapvida": "#C26630",
+      "primary_unimed": "#28765A",
+      "primary_leve": "#3474A8",
+      "primary_comparativo": "#A87C30",
+      "text_primary": "#1E293B",
+      "text_muted": "#334155"
+    },
+    "assets": {
+      "project_root": "D:/PROJETOS/Marketing_DNPlanos",
+      "logo_path": "D:/PROJETOS/Marketing_DNPlanos/assets/brand/logo_dn_redondo.png",
+      "watermark_path": "D:/PROJETOS/Marketing_DNPlanos/assets/brand/simbolo_dn_transparente.png",
+      "photos_dir": "D:/PROJETOS/Marketing_DNPlanos/assets/photos",
+      "output_dir": "D:/PROJETOS/social-factory/storage/output_ready/dn_planos"
+    },
+    "comfyui_worker": {
+      "enabled": false,
+      "endpoint": "env:DNPLANOS_COMFYUI_ENDPOINT",
+      "image_model": "flux1-schnell-fp8.safetensors",
+      "video_model": "wan2.1_t2v_1.3B_fp16.safetensors"
+    }
+  },
+  "assets": {
+    "project_root": "D:/PROJETOS/Marketing_DNPlanos",
+    "logo_path": "D:/PROJETOS/Marketing_DNPlanos/assets/brand/logo_dn_redondo.png",
+    "watermark_path": "D:/PROJETOS/Marketing_DNPlanos/assets/brand/simbolo_dn_transparente.png",
+    "photos_dir": "D:/PROJETOS/Marketing_DNPlanos/assets/photos"
+  },
+  "distribution": {
+    "provider": "meta_graph_v21",
+    "fallback_provider": "postiz_api",
+    "credentials": {
+      "meta_page_id": "env:DNPLANOS_META_PAGE_ID",
+      "meta_ig_user_id": "env:DNPLANOS_META_IG_USER_ID",
+      "meta_access_token": "env:DNPLANOS_META_ACCESS_TOKEN",
+      "postiz_api_key": "env:DNPLANOS_POSTIZ_API_KEY",
+      "groq_api_key": "env:GROQ_API_KEY"
+    },
+    "sqlite_db": "D:/PROJETOS/Marketing_DNPlanos/dnplanos_social.db",
+    "schedules": {
+      "story_morning": "09:00",
+      "feed_main": "11:30",
+      "story_afternoon": "15:30",
+      "reel_prime": "18:00"
+    }
+  },
+  "publishing": {
+    "provider": "meta_graph_v21",
+    "fallback_provider": "postiz_api",
+    "sqlite_db": "D:/PROJETOS/Marketing_DNPlanos/dnplanos_social.db",
+    "schedules": {
+      "story_morning": "09:00",
+      "feed_main": "11:30",
+      "story_afternoon": "15:30",
+      "reel_prime": "18:00"
+    }
+  },
+  "comfyui_worker": {
+    "enabled": false,
+    "endpoint": "http://127.0.0.1:8188",
+    "image_model": "flux1-schnell-fp8.safetensors",
+    "video_model": "wan2.1_t2v_1.3B_fp16.safetensors"
+  }
+}

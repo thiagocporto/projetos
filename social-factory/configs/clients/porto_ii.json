@@ -1,0 +1,123 @@
+{
+  "client_id": "porto_ii",
+  "aliases": [
+    "portoii",
+    "portoii_oficial"
+  ],
+  "brand_name": "Porto II",
+  "subtitle": "Inteligência Institucional",
+  "active": true,
+  "mode": "dark",
+  "identity": {
+    "brand_name": "Porto II",
+    "subtitle": "Inteligência Institucional",
+    "active": true,
+    "domain": "portoii.com.br"
+  },
+  "commercial_strategy": {
+    "core_promise": "Automação comercial 24/7, inteligência de dados e auditoria preventiva MROSC para empresas, clínicas e 3º setor.",
+    "target_audience": [
+      "Empresas B2B",
+      "OSCs e 3º Setor (MROSC)",
+      "Clínicas e Setor de Saúde"
+    ],
+    "primary_cta_channel": "https://wa.me/554187256701",
+    "phone_display": "(41) 98725-6701",
+    "keyword_triggers": [
+      "EMPRESA",
+      "MROSC",
+      "SAUDE",
+      "DIAGNOSTICO"
+    ],
+    "compliance_rules": [
+      "Manter rigor técnico em citações à Lei 13.019/14 (MROSC) e normas éticas de saúde.",
+      "Focar em ROI operacional, prevenção de glosas e prospecção ativa B2B."
+    ]
+  },
+  "offer": {
+    "core_promise": "Automação comercial 24/7, inteligência de dados e auditoria preventiva MROSC para empresas, clínicas e 3º setor.",
+    "primary_cta_channel": "https://wa.me/554187256701",
+    "phone_display": "(41) 98725-6701",
+    "footer_signature": "portoii.com.br • Inteligência de Dados, Governança & Automação",
+    "compliance_rules": [
+      "Manter rigor técnico em citações à Lei 13.019/14 (MROSC) e normas éticas de saúde.",
+      "Focar em ROI operacional, prevenção de glosas e prospecção ativa B2B."
+    ]
+  },
+  "brand_voice": {
+    "style": "Executivo, analítico, direto e orientado a eficiência e governança.",
+    "headline_max_words": 9,
+    "bullet_max_words": 7,
+    "footer_signature": "portoii.com.br • Inteligência de Dados, Governança & Automação"
+  },
+  "tone_of_voice": {
+    "style": "Executivo, analítico, direto e orientado a eficiência e governança.",
+    "headline_max_words": 9,
+    "bullet_max_words": 7
+  },
+  "visual_and_media": {
+    "mode": "dark",
+    "palette": {
+      "background": "#0A0E17",
+      "primary_empresa": "#00D2FF",
+      "primary_osc": "#10B981",
+      "primary_saude": "#F59E0B",
+      "text_primary": "#F8FAFC",
+      "text_muted": "#94A3B8"
+    },
+    "assets": {
+      "project_root": "D:/PROJETOS/Marketing_PortoII",
+      "logo_path": "D:/PROJETOS/Marketing_PortoII/assets/brand/logo_oficial_redondo.png",
+      "watermark_path": "D:/PROJETOS/Marketing_PortoII/assets/brand/simbolo_porto_transparente.png",
+      "photos_dir": "D:/PROJETOS/Marketing_PortoII/assets/photos",
+      "output_dir": "D:/PROJETOS/social-factory/storage/output_ready/porto_ii"
+    },
+    "comfyui_worker": {
+      "enabled": false,
+      "endpoint": "env:PORTOII_COMFYUI_ENDPOINT",
+      "image_model": "flux1-schnell-fp8.safetensors",
+      "video_model": "wan2.1_t2v_1.3B_fp16.safetensors"
+    }
+  },
+  "assets": {
+    "project_root": "D:/PROJETOS/Marketing_PortoII",
+    "logo_path": "D:/PROJETOS/Marketing_PortoII/assets/brand/logo_oficial_redondo.png",
+    "watermark_path": "D:/PROJETOS/Marketing_PortoII/assets/brand/simbolo_porto_transparente.png",
+    "photos_dir": "D:/PROJETOS/Marketing_PortoII/assets/photos"
+  },
+  "distribution": {
+    "provider": "meta_graph_v21",
+    "fallback_provider": "postiz_api",
+    "credentials": {
+      "meta_page_id": "env:PORTOII_META_PAGE_ID",
+      "meta_ig_user_id": "env:PORTOII_META_IG_USER_ID",
+      "meta_access_token": "env:PORTOII_META_ACCESS_TOKEN",
+      "postiz_api_key": "env:PORTOII_POSTIZ_API_KEY",
+      "groq_api_key": "env:GROQ_API_KEY"
+    },
+    "sqlite_db": "D:/PROJETOS/Marketing_PortoII/portoii_social.db",
+    "schedules": {
+      "story_morning": "09:00",
+      "feed_main": "11:30",
+      "story_afternoon": "15:30",
+      "reel_prime": "18:00"
+    }
+  },
+  "publishing": {
+    "provider": "meta_graph_v21",
+    "fallback_provider": "postiz_api",
+    "sqlite_db": "D:/PROJETOS/Marketing_PortoII/portoii_social.db",
+    "schedules": {
+      "story_morning": "09:00",
+      "feed_main": "11:30",
+      "story_afternoon": "15:30",
+      "reel_prime": "18:00"
+    }
+  },
+  "comfyui_worker": {
+    "enabled": false,
+    "endpoint": "http://127.0.0.1:8188",
+    "image_model": "flux1-schnell-fp8.safetensors",
+    "video_model": "wan2.1_t2v_1.3B_fp16.safetensors"
+  }
+}

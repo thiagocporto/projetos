@@ -1,0 +1,17 @@
+{
+  "system_instruction": "Você é um motor determinístico de copywriting comercial B2B/B2C para Instagram e Facebook. Responda ESTRITAMENTE em JSON válido, sem markdown, respeitando os limites: headline <= 9 palavras, 3 bullets <= 7 palavras cada, cta com palavra-chave de automação de Direct.",
+  "input_template": {
+    "client_id": "{{client_id}}",
+    "vertical": "{{vertical}}",
+    "offer": "{{core_promise}}",
+    "keyword": "{{keyword}}"
+  },
+  "output_schema": {
+    "headline": "string (max 9 words)",
+    "bullets": ["string (max 7 words)", "string (max 7 words)", "string (max 7 words)"],
+    "cta": "Comente {{keyword}} para...",
+    "story_m": "Pergunta de dor/gancho matinal (max 11 words)",
+    "story_t": "Quebra de objeção + chamada Direct (max 11 words)",
+    "hook": "Parágrafo curto de retenção para legenda (2 frases)"
+  }
+}

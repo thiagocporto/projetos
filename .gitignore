@@ -12,6 +12,14 @@ env/
 **/*.jpg
 **/*.webp
 
+# Bancos de Dados, Sessões de Browser e Binários Pesados
+*.db
+*.sqlite
+*.sqlite3
+**/.meta_browser_profile/
+*.zip
+*.xlsx
+
 # Cache e compilações do Python
 __pycache__/
 *.py[cod]
@@ -39,7 +47,6 @@ Desktop.ini
 # Bases de dados pesadas e prospecção comercial (Porto II)
 portoii/prospeccao/
 *.csv
-*.sqlite
 
 # Scripts e arquivos legados arquivados
 scripts_legados/
