@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador PPP Curitiba — Modelagem Econômico-Financeira | Thiago Porto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #0A192F;
+      --slate: #1E293B;
+      --emerald: #00B894;
+      --emerald-dark: #00997B;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --amber: #D97706;
+      --amber-bg: #FEF3C7;
+      --red: #DC2626;
+      --red-bg: #FEE2E2;
+      --green-bg: #D1FAE5;
+      --green-text: #065F46;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    header {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 1rem 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 3px solid var(--emerald);
+    }
+
+    header .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    header .brand p {
+      font-size: 0.8rem;
+      color: #94A3B8;
+      margin-top: 0.15rem;
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #E2E8F0;
+    }
+
+    .badge-pill.accent {
+      background: rgba(0, 184, 148, 0.18);
+      border-color: var(--emerald);
+      color: #6EE7B7;
+    }
+
+    /* Main Grid Layout */
+    .app-container {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      min-height: calc(100vh - 72px);
+    }
+
+    @media (max-width: 1024px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar Controls */
+    aside.sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-header h2 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-reset {
+      background: var(--navy);
+      color: #FFFFFF;
+      border: none;
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-reset:hover { background: var(--slate); }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate);
+    }
+
+    .control-input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--navy);
+      cursor: pointer;
+    }
+
+    input[type="number"] {
+      width: 78px;
+      padding: 0.25rem 0.4rem;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      text-align: right;
+      color: var(--navy);
+      background: #F8FAFC;
+    }
+
+    select {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      color: var(--navy);
+      background: #F8FAFC;
+      cursor: pointer;
+    }
+
+    .capex-split {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .capex-split div {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.2rem;
+    }
+
+    /* Main Content */
+    main.content {
+      padding: 1.5rem;
+      overflow-x: hidden;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 0.65rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover { color: var(--navy); }
+
+    .tab-btn.active {
+      color: var(--navy);
+      border-bottom-color: var(--emerald);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      box-shadow: 0 1px 2px rgba(10, 25, 47, 0.04);
+    }
+
+    .kpi-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0.35rem 0 0.25rem;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .status-ok { background: var(--green-bg); color: var(--green-text); }
+    .status-warn { background: var(--amber-bg); color: var(--amber); }
+    .status-danger { background: var(--red-bg); color: var(--red); }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 1200px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+    }
+
+    .chart-card.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .chart-card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.75rem;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    /* Tables */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .table-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .table-header-bar h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .btn-export {
+      background: var(--emerald);
+      color: #FFFFFF;
+      border: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-export:hover { background: var(--emerald-dark); }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    th {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 600;
+      padding: 0.55rem 0.65rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th:first-child { text-align: center; }
+
+    td {
+      padding: 0.48rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    td:first-child {
+      text-align: center;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    tr:hover td { background: #F1F5F9; }
+
+    .cell-ok { background: var(--green-bg) !important; color: var(--green-text); font-weight: 600; }
+    .cell-danger { background: var(--red-bg) !important; color: var(--red); font-weight: 600; }
+
+    /* Parecer Técnico Cards */
+    .parecer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 1.15rem;
+    }
+
+    @media (max-width: 600px) {
+      .parecer-grid { grid-template-columns: 1fr; }
+    }
+
+    .parecer-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 1.1rem 1.25rem;
+    }
+
+    .parecer-card h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.5rem;
+    }
+
+    .parecer-card p, .parecer-card li {
+      font-size: 0.82rem;
+      color: var(--slate);
+      margin-bottom: 0.45rem;
+    }
+
+    .parecer-card ul {
+      padding-left: 1.1rem;
+    }
+
+    .parecer-card a {
+      color: var(--emerald-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .parecer-card a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Simulador Econômico-Financeiro — PPP Administrativa de Curitiba (PR)</h1>
+    <p>Estudo de Caso Omatic Consulting | Elaborado por Thiago Porto | Dezembro/2026</p>
+  </div>
+  <div class="header-badges">
+    <span class="badge-pill">Prazo: 20 Anos</span>
+    <span class="badge-pill">Dívida: 10a (2a Carência)</span>
+    <span class="badge-pill accent">Motor Auditável em Tempo Real</span>
+  </div>
+</header>
+
+<div class="app-container">
+  <!-- Painel Lateral de Controles -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>Premissas do Modelo</h2>
+      <button class="btn-reset" id="btnReset">Restaurar Caso Base</button>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label"><span>CAPEX Total (t=0)</span><span class="mono">R$ mi</span></div>
+      <div class="control-input-row">
+        <input type="range" id="capexRange" min="30" max="80" step="1" value="50" />
+        <input type="number" id="capexNum" min="30" max="80" step="1" value="50" />
+      </div>
+      <div class="capex-split" id="capexSplit"></div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label"><span>Contraprestação (Ano 1)</span><span class="mono">R$ mi</span></div>
+      <div class="control-input-row">
+        <input type="range" id="revRange" min="8" max="20" step="0.25" value="12" />
+        <input type="number" id="revNum" min="8" max="20" step="0.25" value="12" />
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label"><span>OPEX Anual (Ano 1)</span><span class="mono">R$ mi</span></div>
+      <div class="control-input-row">
+        <input type="range" id="opexRange" min="2" max="8" step="0.25" value="4" />
+        <input type="number" id="opexNum" min="2" max="8" step="0.25" value="4" />
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label"><span>Reajuste / Inflação</span><span class="mono">% a.a.</span></div>
+      <div class="control-input-row">
+        <input type="range" id="infRange" min="2" max="8" step="0.25" value="4" />
+        <input type="number" id="infNum" min="2" max="8" step="0.25" value="4" />
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label"><span>Alavancagem (Dívida / CAPEX)</span><span class="mono">%</span></div>
+      <div class="control-input-row">
+        <input type="range" id="levRange" min="0" max="80" step="5" value="60" />
+        <input type="number" id="levNum" min="0" max="80" step="5" value="60" />
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label"><span>Custo Nominal Dívida (Kd)</span><span class="mono">% a.a.</span></div>
+      <div class="control-input-row">
+        <input type="range" id="kdRange" min="8" max="18" step="0.25" value="13" />
+        <input type="number" id="kdNum" min="8" max="18" step="0.25" value="13" />
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label"><span>Retorno Acionista (Ke)</span><span class="mono">% a.a.</span></div>
+      <div class="control-input-row">
+        <input type="range" id="keRange" min="12" max="25" step="0.25" value="18" />
+        <input type="number" id="keNum" min="12" max="25" step="0.25" value="18" />
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label"><span>Regime Tributário</span></div>
+      <select id="taxRegime">
+        <option value="real">Lucro Real (IRPJ/CSLL 34% — c/ Tax Shield)</option>
+        <option value="presumido">Lucro Presumido (sem Tax Shield)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label"><span>Sistema de Amortização</span></div>
+      <select id="amortSystem">
+        <option value="sac">SAC (Padrão Infraestrutura)</option>
+        <option value="price">Tabela Price (Parcela Constante)</option>
+      </select>
+    </div>
+  </aside>
+
+  <!-- Área Principal -->
+  <main class="content">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-exec">1. Visão Executiva & Gráficos</button>
+      <button class="tab-btn" data-tab="tab-sens">2. Matriz de Sensibilidade</button>
+      <button class="tab-btn" data-tab="tab-table">3. Tabela Anual Auditável (0–20)</button>
+      <button class="tab-btn" data-tab="tab-parecer">4. Parecer Técnico (6 Questões)</button>
+    </div>
+
+    <!-- ABA 1: Visão Executiva -->
+    <section id="tab-exec" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">WACC Nominal</div>
+          <div class="kpi-value mono" id="kpiWaccNom">—</div>
+          <div class="kpi-sub">Real (Fisher): <span class="mono" id="kpiWaccReal">—</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">ICSD Ano 3</div>
+          <div class="kpi-value mono" id="kpiIcsd3">—</div>
+          <div class="kpi-sub" id="kpiIcsdBadge"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Depreciação Ano 1</div>
+          <div class="kpi-value mono" id="kpiDep1">—</div>
+          <div class="kpi-sub">A6: <span class="mono" id="kpiDep6">—</span> | A11–20: <span class="mono" id="kpiDep11">—</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">VPL do Projeto (FCFF)</div>
+          <div class="kpi-value mono" id="kpiVplProj">—</div>
+          <div class="kpi-sub">TIR Projeto: <span class="mono" id="kpiTirProj">—</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">TIR Acionista (FCFE)</div>
+          <div class="kpi-value mono" id="kpiTirEq">—</div>
+          <div class="kpi-sub">Ref. Terceiro: <span class="mono">19,00%</span> | VPL Eq: <span class="mono" id="kpiVplEq">—</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Impacto RCL Curitiba 2025</div>
+          <div class="kpi-value mono" id="kpiRclPct">—</div>
+          <div class="kpi-sub">Teto Art. 28 Lei 11.079/04: <span class="mono">5,00%</span></div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Evolução Operacional (Anos 1–20) — R$ milhões</h3>
+          <div class="chart-wrap"><canvas id="chartOps"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Serviço da Dívida & ICSD (Anos 1–10)</h3>
+          <div class="chart-wrap"><canvas id="chartDebt"></canvas></div>
+        </div>
+        <div class="chart-card full-width">
+          <h3>Curva de Depreciação por Classe de Ativo (Anos 1–20) — R$ milhões</h3>
+          <div class="chart-wrap"><canvas id="chartDep"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: Matriz de Sensibilidade -->
+    <section id="tab-sens" class="tab-panel">
+      <div class="table-card">
+        <div class="table-header-bar">
+          <h3>Sensibilidade 1: VPL do Projeto (R$ milhões) — Variação de CAPEX vs. WACC Nominal</h3>
+        </div>
+        <div class="table-scroll" id="sensVplContainer"></div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header-bar">
+          <h3>Sensibilidade 2: ICSD no Ano 3 — Variação de CAPEX vs. Contraprestação Anual (Verde ≥ 1,20x | Vermelho &lt; 1,20x)</h3>
+        </div>
+        <div class="table-scroll" id="sensIcsdContainer"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: Tabela Anual -->
+    <section id="tab-table" class="tab-panel">
+      <div class="table-card">
+        <div class="table-header-bar">
+          <h3>Demonstrativo Anual Auditável (Anos 0 a 20) — Valores em R$ milhões</h3>
+          <button class="btn-export" id="btnExportCsv">Exportar CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table id="annualTable">
+            <thead>
+              <tr>
+                <th>Ano</th>
+                <th>Receita</th>
+                <th>OPEX</th>
+                <th>EBITDA</th>
+                <th>Deprec.</th>
+                <th>EBIT</th>
+                <th>Juros</th>
+                <th>LAIR</th>
+                <th>IRPJ/CSLL</th>
+                <th>Lucro Líq.</th>
+                <th>Amortiz.</th>
+                <th>Serv. Dívida</th>
+                <th>CFADS</th>
+                <th>ICSD</th>
+                <th>FCFF</th>
+                <th>FCFE</th>
+              </tr>
+            </thead>
+            <tbody id="annualTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: Parecer Técnico -->
+    <section id="tab-parecer" class="tab-panel">
+      <div class="parecer-grid">
+        <div class="parecer-card">
+          <h4>Questão 1 — Custo de Capital (WACC)</h4>
+          <p><strong>Escolha recomendada:</strong> WACC Nominal Base de <span class="mono">12,35% a.a.</span> (<span class="mono">12,348%</span>) em regime de Lucro Real, calculado como <span class="mono">40% × 18% + 60% × 13% × (1 - 34%)</span>.</p>
+          <p><strong>Compatibilidade com o fluxo de caixa:</strong> Como a contraprestação e o OPEX são reajustados a <span class="mono">4,00% a.a.</span> a partir do Ano 2, os fluxos estão em moeda <strong>nominal (corrente)</strong>. Logo, devem ser descontados pelo WACC nominal. O WACC real (Fisher) de <span class="mono">8,03%</span> só seria aplicável a fluxos em moeda constante.</p>
+        </div>
+
+        <div class="parecer-card">
+          <h4>Questão 2 — Depreciação e Efeitos</h4>
+          <p><strong>Valores anuais:</strong> Ano 1 = <span class="mono">R$ 4,60 mi</span>; Ano 6 = <span class="mono">R$ 2,60 mi</span> (fim da automação em 5 anos); Ano 11 e Ano 20 = <span class="mono">R$ 0,60 mi</span> (apenas infraestrutura civil).</p>
+          <p><strong>Efeitos:</strong> Na <strong>DRE</strong>, reduz o EBIT e o Lucro Líquido. No <strong>Caixa</strong>, por ser despesa não-desembolsável, não gera saída de recursos e cria benefício fiscal (<em>tax shield</em> de 34% no Lucro Real), reduzindo o IRPJ/CSLL pago e aumentando o CFADS. No <strong>ICSD</strong>, o aumento do CFADS eleva a cobertura da dívida.</p>
+        </div>
+
+        <div class="parecer-card">
+          <h4>Questão 3 — Dívida e ICSD no Ano 3</h4>
+          <p>No sistema <strong>SAC</strong> (padrão de infraestrutura, 2 anos de carência + 8 anos de amortização): Saldo inicial Ano 3 = <span class="mono">R$ 30,00 mi</span>; Juros = <span class="mono">R$ 3,90 mi</span>; Amortização = <span class="mono">R$ 3,75 mi</span>; Serviço da Dívida = <span class="mono">R$ 7,65 mi</span>.</p>
+          <p>Com EBITDA Ano 3 de <span class="mono">R$ 8,6528 mi</span> e IRPJ/CSLL de <span class="mono">R$ 0,0520 mi</span>, o CFADS é de <span class="mono">R$ 8,6008 mi</span>, resultando em <strong>ICSD = <span class="mono">1,12x</span></strong> (<span class="mono">1,124x</span>) — abaixo do <em>covenant</em> bancário típico (<span class="mono">1,20x–1,30x</span>).</p>
+        </div>
+
+        <div class="parecer-card">
+          <h4>Questão 4 — Viabilidade (TIR de 19,00%)</h4>
+          <p><strong>Conclusão:</strong> A TIR informada de <span class="mono">19,00% a.a.</span> <strong>não é suficiente</strong> para concluir que o projeto é viável.</p>
+          <ul>
+            <li>Informação de terceiro não validada e sem memória de cálculo auditável.</li>
+            <li>Spread de apenas <span class="mono">+1,00 p.p.</span> sobre o Ke (<span class="mono">18,00%</span>), vulnerável a choques de CAPEX/OPEX.</li>
+            <li>ICSD do Ano 3 (<span class="mono">1,12x</span>) apertado frente a exigências de financiadores.</li>
+            <li>Ausência de CAPEX de reposição para ativos de 5 e 10 anos ao longo dos 20 anos de contrato.</li>
+          </ul>
+        </div>
+
+        <div class="parecer-card">
+          <h4>Questão 5 — Capacidade Fiscal (Curitiba/PR)</h4>
+          <p><strong>Dado Oficial Auditado:</strong> RCL de Curitiba (Exercício 2025, 6º Bimestre / Jan–Dez 2025, RREO Anexo 3 homologado no Siconfi) = <span class="mono">R$ 12.691.118.948,93</span> (<span class="mono">R$ 12.691,1189 mi</span>). Consulta em <span class="mono">02/12/2026</span>.</p>
+          <p><strong>Proporção:</strong> Contraprestação Ano 1 (<span class="mono">R$ 12,00 mi</span>) / RCL = <span class="mono">0,095%</span>, muito abaixo do teto de <span class="mono">5,00%</span> do art. 28 da Lei nº 11.079/2004. Contudo, <strong>não é suficiente</strong> isoladamente: é preciso somar todas as PPPs vigentes e verificar limites da LRF, LOA/LDO/PPA e garantias.</p>
+          <p>Fontes: <a href="https://www.curitiba.pr.gov.br/contaspublicas/2025/183" target="_blank">Portal Contas Públicas</a> | <a href="https://mid.curitiba.pr.gov.br/contaspublicas/2025/06/An3_RREO_6Bim25.pdf" target="_blank">RREO Anexo 3 (PDF)</a> | <a href="https://mid.curitiba.pr.gov.br/contaspublicas/2025/06/Recibo-RREO.pdf" target="_blank">Recibo Siconfi</a></p>
+        </div>
+
+        <div class="parecer-card">
+          <h4>Questão 6 — Revisão (Informações Adicionais)</h4>
+          <ul>
+            <li><strong>CAPEX de Reposição:</strong> Cronograma de reinvestimento em automação (anos 5, 10, 15) e elétricos (ano 10).</li>
+            <li><strong>Financiamento:</strong> Sistema (SAC vs Price), covenants de ICSD, conta reserva (DSRA) e taxas de estruturação.</li>
+            <li><strong>Tributação:</strong> Regime efetivo (Lucro Real vs Presumido), PIS/COFINS e ISS sobre a contraprestação.</li>
+            <li><strong>Riscos e Garantias:</strong> Matriz de alocação de riscos e garantias públicas (FGP / vinculação de receitas).</li>
+            <li><strong>Estoque de PPPs:</strong> Comprometimento atual da RCL de Curitiba com contratos vigentes.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const RCL_CURITIBA_MI = 12691118948.93 / 1e6; // 12691.11894893
+  const TAX_RATE = 0.34;
+
+  const DEFAULTS = {
+    capex: 50,
+    rev1: 12,
+    opex1: 4,
+    inf: 4,
+    lev: 60,
+    kd: 13,
+    ke: 18,
+    taxRegime: 'real',
+    amortSystem: 'sac'
+  };
+
+  let charts = { ops: null, debt: null, dep: null };
+
+  function fmtCurr(v) {
+    return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' mi';
+  }
+  function fmtNum(v, dec = 2) {
+    return v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function fmtPct(v, dec = 2) {
+    return (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + '%';
+  }
+
+  function calcNPV(rate, cashflows) {
+    let npv = 0;
+    for (let t = 0; t < cashflows.length; t++) {
+      npv += cashflows[t] / Math.pow(1 + rate, t);
+    }
+    return npv;
+  }
+
+  function calcIRR(cashflows) {
+    let low = -0.95, high = 2.0;
+    let fLow = calcNPV(low, cashflows);
+    let fHigh = calcNPV(high, cashflows);
+    if (fLow * fHigh > 0) return NaN;
+    for (let i = 0; i < 80; i++) {
+      const mid = (low + high) / 2;
+      const fMid = calcNPV(mid, cashflows);
+      if (Math.abs(fMid) < 1e-7) return mid;
+      if (fLow * fMid < 0) {
+        high = mid;
+        fHigh = fMid;
+      } else {
+        low = mid;
+        fLow = fMid;
+      }
+    }
+    return (low + high) / 2;
+  }
+
+  function runModel(params) {
+    const capex = params.capex;
+    const rev1 = params.rev1;
+    const opex1 = params.opex1;
+    const inf = params.inf / 100;
+    const lev = params.lev / 100;
+    const kd = params.kd / 100;
+    const ke = params.ke / 100;
+    const isReal = params.taxRegime === 'real';
+    const isSac = params.amortSystem === 'sac';
+
+    const eqShare = 1 - lev;
+    const debt0 = capex * lev;
+    const equity0 = capex * eqShare;
+
+    const waccNom = isReal
+      ? eqShare * ke + lev * kd * (1 - TAX_RATE)
+      : eqShare * ke + lev * kd;
+    const waccReal = (1 + waccNom) / (1 + inf) - 1;
+
+    // Composição CAPEX proporcional: 40% Elétricos (10a), 30% Civil (25a), 20% Automação (5a), 10% Terreno
+    const capElec = capex * 0.40;
+    const capCivil = capex * 0.30;
+    const capAuto = capex * 0.20;
+    const capTerr = capex * 0.10;
+
+    const depElecAnual = capElec / 10;
+    const depCivilAnual = capCivil / 25;
+    const depAutoAnual = capAuto / 5;
+
+    const rows = [];
+    const fcffSeries = [-capex];
+    const fcfeSeries = [-equity0];
+
+    let saldoDiv = debt0;
+    const amortTerm = 8; // Anos 3 a 10
+    const pmtPrice = (debt0 > 0 && kd > 0)
+      ? (debt0 * kd) / (1 - Math.pow(1 + kd, -amortTerm))
+      : (debt0 / amortTerm);
+
+    for (let t = 1; t <= 20; t++) {
+      const rev = rev1 * Math.pow(1 + inf, t - 1);
+      const opex = opex1 * Math.pow(1 + inf, t - 1);
+      const ebitda = rev - opex;
+
+      const dElec = t <= 10 ? depElecAnual : 0;
+      const dCivil = t <= 25 ? depCivilAnual : 0;
+      const dAuto = t <= 5 ? depAutoAnual : 0;
+      const depTotal = dElec + dCivil + dAuto;
+
+      const ebit = ebitda - depTotal;
+
+      let juros = 0;
+      let amort = 0;
+      if (t <= 10 && saldoDiv > 1e-6) {
+        juros = saldoDiv * kd;
+        if (t > 2) {
+          amort = isSac ? (debt0 / amortTerm) : (pmtPrice - juros);
+          if (amort > saldoDiv) amort = saldoDiv;
+        }
+        saldoDiv = Math.max(0, saldoDiv - amort);
+      }
+      const servDiv = juros + amort;
+
+      const lair = ebit - juros;
+      const tax = isReal ? Math.max(0, lair) * TAX_RATE : 0;
+      const netInc = lair - tax;
+      const cfads = ebitda - tax;
+      const icsd = servDiv > 0 ? cfads / servDiv : null;
+
+      // FCFF (sem benefício fiscal da dívida no fluxo, pois já está no WACC)
+      const taxUnlevered = isReal ? Math.max(0, ebit) * TAX_RATE : 0;
+      const fcff = ebitda - taxUnlevered;
+      const fcfe = cfads - servDiv;
+
+      fcffSeries.push(fcff);
+      fcfeSeries.push(fcfe);
+
+      rows.push({
+        t, rev, opex, ebitda,
+        dElec, dCivil, dAuto, depTotal,
+        ebit, juros, lair, tax, netInc,
+        amort, servDiv, cfads, icsd, fcff, fcfe
+      });
+    }
+
+    const vplProj = calcNPV(waccNom, fcffSeries);
+    const tirProj = calcIRR(fcffSeries);
+    const vplEq = calcNPV(ke, fcfeSeries);
+    const tirEq = calcIRR(fcfeSeries);
+    const rclPct = rev1 / RCL_CURITIBA_MI;
+
+    return {
+      waccNom, waccReal,
+      capElec, capCivil, capAuto, capTerr,
+      rows, vplProj, tirProj, vplEq, tirEq, rclPct,
+      icsd3: rows[2].icsd
+    };
+  }
+
+  function getParams() {
+    return {
+      capex: parseFloat(document.getElementById('capexNum').value),
+      rev1: parseFloat(document.getElementById('revNum').value),
+      opex1: parseFloat(document.getElementById('opexNum').value),
+      inf: parseFloat(document.getElementById('infNum').value),
+      lev: parseFloat(document.getElementById('levNum').value),
+      kd: parseFloat(document.getElementById('kdNum').value),
+      ke: parseFloat(document.getElementById('keNum').value),
+      taxRegime: document.getElementById('taxRegime').value,
+      amortSystem: document.getElementById('amortSystem').value
+    };
+  }
+
+  function updateUI() {
+    const p = getParams();
+    const res = runModel(p);
+
+    // CAPEX split
+    document.getElementById('capexSplit').innerHTML = `
+      <div><span>Elétricos (40% | 10a):</span><strong class="mono">${fmtCurr(res.capElec)}</strong></div>
+      <div><span>Infra Civil (30% | 25a):</span><strong class="mono">${fmtCurr(res.capCivil)}</strong></div>
+      <div><span>Automação (20% | 5a):</span><strong class="mono">${fmtCurr(res.capAuto)}</strong></div>
+      <div><span>Terreno (10% | Indet.):</span><strong class="mono">${fmtCurr(res.capTerr)}</strong></div>
+    `;
+
+    // KPIs
+    document.getElementById('kpiWaccNom').textContent = fmtPct(res.waccNom);
+    document.getElementById('kpiWaccReal').textContent = fmtPct(res.waccReal);
+    document.getElementById('kpiIcsd3').textContent = res.icsd3 !== null ? fmtNum(res.icsd3, 2) + 'x' : '—';
+
+    const badgeEl = document.getElementById('kpiIcsdBadge');
+    if (res.icsd3 === null) {
+      badgeEl.innerHTML = '<span class="status-badge status-ok">Sem Dívida</span>';
+    } else if (res.icsd3 < 1.2) {
+      badgeEl.innerHTML = '<span class="status-badge status-warn">Abaixo Covenant (1,20x)</span>';
+    } else {
+      badgeEl.innerHTML = '<span class="status-badge status-ok">Cobertura Adequada (≥ 1,20x)</span>';
+    }
+
+    document.getElementById('kpiDep1').textContent = fmtCurr(res.rows[0].depTotal);
+    document.getElementById('kpiDep6').textContent = fmtCurr(res.rows[5].depTotal);
+    document.getElementById('kpiDep11').textContent = fmtCurr(res.rows[10].depTotal);
+
+    document.getElementById('kpiVplProj').textContent = fmtCurr(res.vplProj);
+    document.getElementById('kpiTirProj').textContent = isNaN(res.tirProj) ? '—' : fmtPct(res.tirProj);
+    document.getElementById('kpiTirEq').textContent = isNaN(res.tirEq) ? '—' : fmtPct(res.tirEq);
+    document.getElementById('kpiVplEq').textContent = fmtCurr(res.vplEq);
+    document.getElementById('kpiRclPct').textContent = fmtPct(res.rclPct, 3);
+
+    updateCharts(res);
+    updateSensitivity(p);
+    updateTable(p, res);
+  }
+
+  function updateCharts(res) {
+    const labels20 = res.rows.map(r => 'A' + r.t);
+    const labels10 = res.rows.slice(0, 10).map(r => 'A' + r.t);
+
+    // Chart 1: Operacional
+    if (charts.ops) charts.ops.destroy();
+    charts.ops = new Chart(document.getElementById('chartOps'), {
+      type: 'bar',
+      data: {
+        labels: labels20,
+        datasets: [
+          { label: 'Receita', data: res.rows.map(r => r.rev), backgroundColor: '#0A192F' },
+          { label: 'OPEX', data: res.rows.map(r => r.opex), backgroundColor: '#94A3B8' },
+          { label: 'EBITDA', data: res.rows.map(r => r.ebitda), type: 'line', borderColor: '#00B894', backgroundColor: '#00B894', borderWidth: 2.5, tension: 0.2 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    // Chart 2: Dívida & ICSD
+    if (charts.debt) charts.debt.destroy();
+    const rows10 = res.rows.slice(0, 10);
+    charts.debt = new Chart(document.getElementById('chartDebt'), {
+      type: 'bar',
+      data: {
+        labels: labels10,
+        datasets: [
+          { label: 'Juros', data: rows10.map(r => r.juros), backgroundColor: '#1E293B', stack: 'd' },
+          { label: 'Amortização', data: rows10.map(r => r.amort), backgroundColor: '#64748B', stack: 'd' },
+          { label: 'ICSD (x)', data: rows10.map(r => r.icsd), type: 'line', yAxisID: 'y1', borderColor: '#00B894', borderWidth: 2.5, tension: 0.2 },
+          { label: 'Covenant 1,20x', data: Array(10).fill(1.2), type: 'line', yAxisID: 'y1', borderColor: '#DC2626', borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+          y: { stacked: true, title: { display: true, text: 'R$ mi' } },
+          y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'ICSD (x)' }, min: 0 }
+        }
+      }
+    });
+
+    // Chart 3: Depreciação
+    if (charts.dep) charts.dep.destroy();
+    charts.dep = new Chart(document.getElementById('chartDep'), {
+      type: 'bar',
+      data: {
+        labels: labels20,
+        datasets: [
+          { label: 'Equip. Elétricos (10a)', data: res.rows.map(r => r.dElec), backgroundColor: '#0A192F', stack: 'dep' },
+          { label: 'Infraestrutura Civil (25a)', data: res.rows.map(r => r.dCivil), backgroundColor: '#00B894', stack: 'dep' },
+          { label: 'Equip. Automação (5a)', data: res.rows.map(r => r.dAuto), backgroundColor: '#64748B', stack: 'dep' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: 'R$ mi/ano' } } }
+      }
+    });
+  }
+
+  function updateSensitivity(baseParams) {
+    const capexDeltas = [-0.10, -0.05, 0, 0.10, 0.20];
+    const waccDeltas = [-0.015, -0.0075, 0, 0.0075, 0.015];
+    const revDeltas = [-0.10, -0.05, 0, 0.05, 0.10];
+
+    const baseRes = runModel(baseParams);
+
+    // Tabela 1: VPL Projeto (CAPEX vs WACC)
+    let html1 = '<table><thead><tr><th>CAPEX \\ WACC</th>';
+    waccDeltas.forEach(dw => {
+      html1 += `<th>${fmtPct(baseRes.waccNom + dw)}</th>`;
+    });
+    html1 += '</tr></thead><tbody>';
+
+    capexDeltas.forEach(dc => {
+      const cVal = baseParams.capex * (1 + dc);
+      html1 += `<tr><td>${fmtCurr(cVal)} (${dc >= 0 ? '+' : ''}${Math.round(dc * 100)}%)</td>`;
+      const simRes = runModel({ ...baseParams, capex: cVal });
+      const fcff = [-cVal, ...simRes.rows.map(r => r.fcff)];
+      waccDeltas.forEach(dw => {
+        const vpl = calcNPV(baseRes.waccNom + dw, fcff);
+        const cls = vpl >= 0 ? 'cell-ok' : 'cell-danger';
+        html1 += `<td class="mono ${cls}">${fmtNum(vpl, 2)}</td>`;
+      });
+      html1 += '</tr>';
+    });
+    html1 += '</tbody></table>';
+    document.getElementById('sensVplContainer').innerHTML = html1;
+
+    // Tabela 2: ICSD Ano 3 (CAPEX vs Contraprestação)
+    let html2 = '<table><thead><tr><th>CAPEX \\ Contraprest.</th>';
+    revDeltas.forEach(dr => {
+      html2 += `<th>${fmtCurr(baseParams.rev1 * (1 + dr))}</th>`;
+    });
+    html2 += '</tr></thead><tbody>';
+
+    capexDeltas.forEach(dc => {
+      const cVal = baseParams.capex * (1 + dc);
+      html2 += `<tr><td>${fmtCurr(cVal)} (${dc >= 0 ? '+' : ''}${Math.round(dc * 100)}%)</td>`;
+      revDeltas.forEach(dr => {
+        const rVal = baseParams.rev1 * (1 + dr);
+        const sim = runModel({ ...baseParams, capex: cVal, rev1: rVal });
+        const val = sim.icsd3;
+        const cls = val === null ? '' : (val >= 1.2 ? 'cell-ok' : 'cell-danger');
+        html2 += `<td class="mono ${cls}">${val === null ? '—' : fmtNum(val, 2) + 'x'}</td>`;
+      });
+      html2 += '</tr>';
+    });
+    html2 += '</tbody></table>';
+    document.getElementById('sensIcsdContainer').innerHTML = html2;
+  }
+
+  function updateTable(p, res) {
+    const tbody = document.getElementById('annualTbody');
+    const eq0 = p.capex * (1 - p.lev / 100);
+    let html = `<tr>
+      <td>0</td><td>0,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>0,00</td>
+      <td>0,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>0,00</td><td>0,00</td>
+      <td>0,00</td><td>—</td><td class="mono">${fmtNum(-p.capex)}</td><td class="mono">${fmtNum(-eq0)}</td>
+    </tr>`;
+
+    res.rows.forEach(r => {
+      html += `<tr>
+        <td>${r.t}</td>
+        <td class="mono">${fmtNum(r.rev)}</td>
+        <td class="mono">${fmtNum(r.opex)}</td>
+        <td class="mono">${fmtNum(r.ebitda)}</td>
+        <td class="mono">${fmtNum(r.depTotal)}</td>
+        <td class="mono">${fmtNum(r.ebit)}</td>
+        <td class="mono">${fmtNum(r.juros)}</td>
+        <td class="mono">${fmtNum(r.lair)}</td>
+        <td class="mono">${fmtNum(r.tax)}</td>
+        <td class="mono">${fmtNum(r.netInc)}</td>
+        <td class="mono">${fmtNum(r.amort)}</td>
+        <td class="mono">${fmtNum(r.servDiv)}</td>
+        <td class="mono">${fmtNum(r.cfads)}</td>
+        <td class="mono">${r.icsd === null ? '—' : fmtNum(r.icsd) + 'x'}</td>
+        <td class="mono">${fmtNum(r.fcff)}</td>
+        <td class="mono">${fmtNum(r.fcfe)}</td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+  }
+
+  // Sync range <-> number
+  function bindPair(rangeId, numId) {
+    const r = document.getElementById(rangeId);
+    const n = document.getElementById(numId);
+    r.addEventListener('input', () => { n.value = r.value; updateUI(); });
+    n.addEventListener('input', () => { r.value = n.value; updateUI(); });
+  }
+  bindPair('capexRange', 'capexNum');
+  bindPair('revRange', 'revNum');
+  bindPair('opexRange', 'opexNum');
+  bindPair('infRange', 'infNum');
+  bindPair('levRange', 'levNum');
+  bindPair('kdRange', 'kdNum');
+  bindPair('keRange', 'keNum');
+
+  document.getElementById('taxRegime').addEventListener('change', updateUI);
+  document.getElementById('amortSystem').addEventListener('change', updateUI);
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    document.getElementById('capexRange').value = document.getElementById('capexNum').value = DEFAULTS.capex;
+    document.getElementById('revRange').value = document.getElementById('revNum').value = DEFAULTS.rev1;
+    document.getElementById('opexRange').value = document.getElementById('opexNum').value = DEFAULTS.opex1;
+    document.getElementById('infRange').value = document.getElementById('infNum').value = DEFAULTS.inf;
+    document.getElementById('levRange').value = document.getElementById('levNum').value = DEFAULTS.lev;
+    document.getElementById('kdRange').value = document.getElementById('kdNum').value = DEFAULTS.kd;
+    document.getElementById('keRange').value = document.getElementById('keNum').value = DEFAULTS.ke;
+    document.getElementById('taxRegime').value = DEFAULTS.taxRegime;
+    document.getElementById('amortSystem').value = DEFAULTS.amortSystem;
+    updateUI();
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Export CSV
+  document.getElementById('btnExportCsv').addEventListener('click', () => {
+    const rows = Array.from(document.querySelectorAll('#annualTable tr'));
+    const csv = rows.map(tr =>
+      Array.from(tr.children).map(td => '"' + td.innerText.replace(/"/g, '""') + '"').join(';')
+    ).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'fluxo_ppp_curitiba_20anos.csv';
+    a.click();
+  });
+
+  // Inicialização
+  updateUI();
+</script>
+</body>
+</html>
