@@ -633,6 +633,126 @@ for ws, widths in col_widths.items():
     for col_idx, width in widths.items():
         ws.column_dimensions[get_column_letter(col_idx)].width = width
 
+# ==============================================================================
+# ABA 6: 06_Sensibilidades_Adicionais
+# ==============================================================================
+ws6 = wb.create_sheet("06_Sensibilidades_Adicionais")
+ws6.views.sheetView[0].showGridLines = True
+
+ws6["A1"] = "ANÁLISES DE SENSIBILIDADE ADICIONAIS (SOLICITAÇÃO COMPLEMENTAR)"
+ws6["A1"].font = f_title
+ws6["A2"] = "Cenário 1: IRPJ/CSLL = 25% (vs. 34%) | Cenário 2: Prazo Contratual = 25 anos (vs. 20 anos)"
+ws6["A2"].font = f_note
+
+ws6["A4"] = "1. QUADRO COMPARATIVO DE RESULTADOS (100% FÓRMULAS NATIVAS)"
+ws6["A4"].font = f_subtitle
+
+headers_s6 = ["Indicador", "Caso Base (34% | 20a)", "Cenário 1 (IR 25%)", "Var. Cenário 1", "Cenário 2 (Prazo 25a)", "Var. Cenário 2"]
+for idx, h in enumerate(headers_s6, 1):
+    ws6.cell(row=5, column=idx, value=h)
+style_header_row(ws6, 5, 6)
+
+# Parâmetros auxiliares na aba 6 (linha 15)
+ws6["A14"] = "Parâmetros de Estresse"
+ws6["A14"].font = f_subtitle
+ws6["A15"] = "IRPJ/CSLL Cenário 1"
+ws6["B15"] = 0.25
+ws6["B15"].font = f_input
+ws6["B15"].fill = fill_input
+ws6["B15"].border = border_input
+ws6["B15"].number_format = FMT_PCT
+
+# Tabela de fluxos Cenário 1 (Anos 0 a 20 -> linhas 18 a 38) e Cenário 2 (Anos 0 a 25 -> linhas 18 a 43)
+ws6["A17"] = "2. MEMÓRIA DE CÁLCULO — FLUXOS DE CAIXA (R$ milhões)"
+ws6["A17"].font = f_subtitle
+
+headers_f6 = [
+    "Ano",
+    "C1: IR 25% (FCFF)", "C1: IR 25% (FCFE)", "C1: CFADS", "C1: ICSD",
+    "C2: 25 Anos (FCFF)", "C2: 25 Anos (FCFE)", "C2: Deprec. Civil"
+]
+for idx, h in enumerate(headers_f6, 1):
+    ws6.cell(row=18, column=idx, value=h)
+style_header_row(ws6, 18, 8)
+
+# Ano 0 (linha 19)
+ws6.cell(row=19, column=1, value=0).alignment = align_center
+ws6.cell(row=19, column=2, value="=-'02_Premissas_e_WACC'!B7").font = f_link
+ws6.cell(row=19, column=3, value="=-'02_Premissas_e_WACC'!B13").font = f_link
+ws6.cell(row=19, column=6, value="=-'02_Premissas_e_WACC'!B7").font = f_link
+ws6.cell(row=19, column=7, value="=-'02_Premissas_e_WACC'!B13").font = f_link
+for c in [2, 3, 6, 7]:
+    ws6.cell(row=19, column=c).number_format = FMT_CURR
+    ws6.cell(row=19, column=c).border = border_cell
+
+for t in range(1, 26):
+    r = 19 + t
+    ws6.cell(row=r, column=1, value=t).alignment = align_center
+    ws6.cell(row=r, column=1).font = f_bold
+    ws6.cell(row=r, column=1).border = border_cell
+
+    # Cenário 1 (apenas até Ano 20)
+    if t <= 20:
+        r3 = 4 + t
+        # FCFF = EBITDA - MAX(0, EBIT)*25%
+        ws6.cell(row=r, column=2, value=f"='03_Depreciacao_e_DRE_20Anos'!D{r3}-MAX(0,'03_Depreciacao_e_DRE_20Anos'!I{r3})*$B$15").font = f_regular
+        # CFADS = EBITDA - MAX(0, LAIR)*25%
+        ws6.cell(row=r, column=4, value=f"='03_Depreciacao_e_DRE_20Anos'!D{r3}-MAX(0,'03_Depreciacao_e_DRE_20Anos'!K{r3})*$B$15").font = f_regular
+        # FCFE = CFADS - Serviço Dívida
+        ws6.cell(row=r, column=3, value=f"=D{r}-'03_Depreciacao_e_DRE_20Anos'!O{r3}").font = f_regular
+        # ICSD
+        ws6.cell(row=r, column=5, value=f"=IF('03_Depreciacao_e_DRE_20Anos'!O{r3}>0,D{r}/'03_Depreciacao_e_DRE_20Anos'!O{r3},\"—\")").font = f_regular
+        for c in [2, 3, 4]:
+            ws6.cell(row=r, column=c).number_format = FMT_CURR
+            ws6.cell(row=r, column=c).border = border_cell
+        ws6.cell(row=r, column=5).number_format = FMT_MULT
+        ws6.cell(row=r, column=5).alignment = align_center
+        ws6.cell(row=r, column=5).border = border_cell
+
+    # Cenário 2 (Anos 1 a 25)
+    if t <= 20:
+        r3 = 4 + t
+        ws6.cell(row=r, column=6, value=f"='03_Depreciacao_e_DRE_20Anos'!D{r3}-MAX(0,'03_Depreciacao_e_DRE_20Anos'!I{r3})*'02_Premissas_e_WACC'!$B$17").font = f_link
+        ws6.cell(row=r, column=7, value=f"='03_Depreciacao_e_DRE_20Anos'!N{r3}-'03_Depreciacao_e_DRE_20Anos'!O{r3}").font = f_link
+        ws6.cell(row=r, column=8, value=f"='03_Depreciacao_e_DRE_20Anos'!F{r3}").font = f_link
+    else:
+        # Anos 21 a 25: Receita e OPEX crescem 4% a.a. sobre o ano anterior
+        # EBITDA_t = EBITDA_20 * (1+4%)^(t-20), Deprec = 0.60, Dívida = 0
+        ws6.cell(row=r, column=8, value="='02_Premissas_e_WACC'!$D$27").font = f_link
+        ws6.cell(row=r, column=6, value=f"=('03_Depreciacao_e_DRE_20Anos'!$D$24*(1+'02_Premissas_e_WACC'!$B$10)^({t}-20))-MAX(0,('03_Depreciacao_e_DRE_20Anos'!$D$24*(1+'02_Premissas_e_WACC'!$B$10)^({t}-20))-H{r})*'02_Premissas_e_WACC'!$B$17").font = f_regular
+        ws6.cell(row=r, column=7, value=f"=F{r}").font = f_regular
+
+    for c in [6, 7, 8]:
+        ws6.cell(row=r, column=c).number_format = FMT_CURR
+        ws6.cell(row=r, column=c).border = border_cell
+
+# Preencher Quadro Comparativo (Linhas 6 a 12)
+comp_rows = [
+    ("WACC Nominal", "='02_Premissas_e_WACC'!B35", "='02_Premissas_e_WACC'!B11*'02_Premissas_e_WACC'!B16+'02_Premissas_e_WACC'!B12*'02_Premissas_e_WACC'!B15*(1-B15)", "=C6-B6", "=B6", "=E6-B6", FMT_PCT),
+    ("WACC Real (Fisher)", "='02_Premissas_e_WACC'!B37", "=(1+C6)/(1+'02_Premissas_e_WACC'!B18)-1", "=C7-B7", "=B7", "=E7-B7", FMT_PCT),
+    ("ICSD Ano 3 (SAC)", "='04_Divida_ICSD_e_Viabilidade'!B22", "=E22", "=C8-B8", "=B8", "=E8-B8", FMT_MULT),
+    ("VPL do Projeto (FCFF)", "=-'02_Premissas_e_WACC'!B7+NPV(B6,'03_Depreciacao_e_DRE_20Anos'!D5:D24-'03_Depreciacao_e_DRE_20Anos'!I5:I24*'02_Premissas_e_WACC'!B17)", "=B19+NPV(C6,B20:B39)", "=C9-B9", "=F19+NPV(E6,F20:F44)", "=E9-B9", FMT_CURR),
+    ("TIR do Projeto (FCFF)", "=IRR(F19:F39)", "=IRR(B19:B39)", "=C10-B10", "=IRR(F19:F44)", "=E10-B10", FMT_PCT),
+    ("VPL do Acionista (FCFE)", "=G19+NPV('02_Premissas_e_WACC'!B16,G20:G39)", "=C19+NPV('02_Premissas_e_WACC'!B16,C20:C39)", "=C11-B11", "=G19+NPV('02_Premissas_e_WACC'!B16,G20:G44)", "=E11-B11", FMT_CURR),
+    ("TIR do Acionista (FCFE)", "=IRR(G19:G39)", "=IRR(C19:C39)", "=C12-B12", "=IRR(G19:G44)", "=E12-B12", FMT_PCT),
+]
+
+for idx, (lbl, f_base, f_c1, f_v1, f_c2, f_v2, fmt) in enumerate(comp_rows, start=6):
+    ws6.cell(row=idx, column=1, value=lbl).font = f_bold
+    ws6.cell(row=idx, column=1).border = border_cell
+    for c_i, f_val in enumerate([f_base, f_c1, f_v1, f_c2, f_v2], start=2):
+        cell = ws6.cell(row=idx, column=c_i, value=f_val)
+        cell.font = f_regular
+        cell.number_format = fmt
+        cell.alignment = align_right
+        cell.border = border_cell
+
+# Ajuste simples de VPL Base (sem array formula para compatibilidade total com LibreOffice/Excel)
+ws6["B9"].value = "=F19+NPV(B6,F20:F39)"
+
+for col_i, w in {1: 28, 2: 20, 3: 20, 4: 16, 5: 20, 6: 16, 7: 20, 8: 18}.items():
+    ws6.column_dimensions[get_column_letter(col_i)].width = w
+
 output_path = r"D:\PROJETOS\Avaliacao_Tecnica_Modelagem_PPP_Thiago_Porto.xlsx"
 wb.save(output_path)
 print("Planilha gerada com sucesso em:", output_path)
